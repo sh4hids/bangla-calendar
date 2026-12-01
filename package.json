@@ -2,10 +2,22 @@
   "name": "bangla-calendar",
   "version": "0.0.0-development",
   "description": "A small library to convert any valid javascript date to Bangla date.",
-  "main": "lib/cjs/index.js",
-  "module": "lib/esm/index.js",
-  "types": "lib/index.d.ts",
+  "main": "./lib/cjs/index.cjs",
+  "module": "./lib/esm/index.mjs",
+  "types": "./lib/index.d.ts",
   "type": "module",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./lib/index.d.ts",
+        "default": "./lib/esm/index.mjs"
+      },
+      "require": {
+        "types": "./lib/index.d.cts",
+        "default": "./lib/cjs/index.cjs"
+      }
+    }
+  },
   "scripts": {
     "build": "rimraf lib && tsc && rollup -c rollup.config.js",
     "prettier": "prettier --ignore-path .gitignore \"**/*.+(js|ts|json)\"",
@@ -15,7 +27,8 @@
     "lint": "eslint --fix .",
     "check:types": "tsc --noEmit --emitDeclarationOnly false",
     "test": "jest",
-    "validate": "npm-run-all --parallel check:* test build",
+    "test:package": "node scripts/test-package.js",
+    "validate": "npm-run-all --parallel check:* test build && npm run test:package",
     "lint-staged": "lint-staged",
     "prepare": "husky",
     "commit": "cz",
