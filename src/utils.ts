@@ -73,6 +73,32 @@ export const isValidDate = (date: any): boolean => {
   return false;
 };
 
+const bdDateFormatter = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Dhaka',
+  calendar: 'gregory',
+  numberingSystem: 'latn',
+  era: 'short',
+  year: 'numeric',
+  month: 'numeric',
+  day: 'numeric',
+  weekday: 'short',
+});
+const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+export function getBdDateParts(date: Date) {
+  const parts = bdDateFormatter.formatToParts(date);
+  const getPart = (type: string) =>
+    parts.find((part) => part.type === type)?.value;
+  const year = Number(getPart('year'));
+
+  return {
+    year: getPart('era') === 'BC' ? 1 - year : year,
+    month: Number(getPart('month')) - 1,
+    day: Number(getPart('day')),
+    weekday: weekdays.indexOf(getPart('weekday') ?? ''),
+  };
+}
+
 export const formatDay = (day: number = 1, format: DayFormat = 'D'): string => {
   let d = day.toString();
 
@@ -129,32 +155,12 @@ export const formatYear = (
   }
 };
 
-export const getJulianDate = (year: number, month: number, day: number) => {
-  let y = year;
-  let m = month;
-  if (month <= 2) {
-    y -= 1;
-    m += 12;
+export function rejectLegacyIndianMethod(options: object): void {
+  if ('calculationMethod' in options && options.calculationMethod === 'IN') {
+    throw new RangeError(
+      "calculationMethod: 'IN' is no longer supported. Only the Bangladesh calendar is available."
+    );
   }
-  const A = Math.floor(y / 100);
-  const B = 2 - A + Math.floor(A / 4);
-
-  const JD =
-    Math.floor(365.25 * (y + 4716)) +
-    Math.floor(30.6001 * (m + 1)) +
-    day +
-    B -
-    1524.5;
-
-  return JD;
-};
-
-export const monthLengthIN = [
-  0, 30.93081, 62.35364, 93.9999999999999, 125.47636, 156.48933, 186.92405,
-  216.3179999, 246.3153999, 275.14288, 305.09428, 334.91145, 365.258756,
-];
-
-export const startJulianDate = 1938094.4629;
-export const yearLength = 365.258756;
+}
 
 export const errorMessage = 'Invalid Date';

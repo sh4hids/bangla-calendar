@@ -2,41 +2,21 @@ import { YearOptions } from './types';
 import {
   errorMessage,
   formatYear,
-  getJulianDate,
+  getBdDateParts,
   isValidDate,
-  startJulianDate,
-  yearLength,
+  rejectLegacyIndianMethod,
 } from './utils';
-
-const getYearIN = (year: number, month: number, day: number) => {
-  const julianDate = getJulianDate(year, month + 1, day);
-
-  if (julianDate < startJulianDate) {
-    throw new Error(errorMessage);
-  }
-
-  return Math.floor((julianDate - startJulianDate) / yearLength) + 1;
-};
 
 export function getYear(
   date: Date = new Date(),
-  options: YearOptions = { format: 'YYYY', calculationMethod: 'BD' }
+  options: YearOptions = {}
 ): string {
+  rejectLegacyIndianMethod(options);
   if (!isValidDate(date)) {
     throw new Error(errorMessage);
   }
 
-  const inputDate = new Date(date);
-
-  const day = inputDate.getUTCDate();
-  const month = inputDate.getMonth();
-  const year = inputDate.getFullYear();
-  const { format, calculationMethod = 'BD' } = options;
-
-  if (calculationMethod === 'IN') {
-    return formatYear(getYearIN(year, month, day), format);
-  }
-
+  const { day, month, year } = getBdDateParts(date);
   let banglaYear = year - 593;
 
   if (month < 3 || (month === 3 && day < 14)) {
@@ -47,5 +27,5 @@ export function getYear(
     throw new Error(errorMessage);
   }
 
-  return formatYear(banglaYear, format);
+  return formatYear(banglaYear, options.format);
 }

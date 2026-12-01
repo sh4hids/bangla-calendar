@@ -2,10 +2,22 @@
   "name": "bangla-calendar",
   "version": "0.0.0-development",
   "description": "A small library to convert any valid javascript date to Bangla date.",
-  "main": "lib/cjs/index.js",
-  "module": "lib/esm/index.js",
-  "types": "lib/index.d.ts",
+  "main": "./lib/cjs/index.cjs",
+  "module": "./lib/esm/index.mjs",
+  "types": "./lib/index.d.ts",
   "type": "module",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./lib/index.d.ts",
+        "default": "./lib/esm/index.mjs"
+      },
+      "require": {
+        "types": "./lib/index.d.cts",
+        "default": "./lib/cjs/index.cjs"
+      }
+    }
+  },
   "scripts": {
     "build": "rimraf lib && tsc && rollup -c rollup.config.js",
     "prettier": "prettier --ignore-path .gitignore \"**/*.+(js|ts|json)\"",
@@ -13,11 +25,12 @@
     "format": "npm run prettier -- --write",
     "check:lint": "eslint --fix .",
     "lint": "eslint --fix .",
-    "check:types": "tsc",
+    "check:types": "tsc --noEmit --emitDeclarationOnly false",
     "test": "jest",
-    "validate": "npm-run-all --parallel check:* test build",
+    "test:package": "node scripts/test-package.js",
+    "validate": "npm-run-all --parallel check:* test build && npm run test:package",
     "lint-staged": "lint-staged",
-    "prepare": "husky install",
+    "prepare": "husky",
     "commit": "cz",
     "release": "semantic-release --branches main"
   },
@@ -41,35 +54,30 @@
   },
   "homepage": "https://github.com/sh4hids/bangla-calendar#readme",
   "devDependencies": {
-    "@eslint/js": "^9.14.0",
-    "@rollup/plugin-commonjs": "^28.0.1",
-    "@rollup/plugin-node-resolve": "^15.3.0",
-    "@rollup/plugin-terser": "^0.4.4",
-    "@rollup/plugin-typescript": "^12.1.1",
-    "@trivago/prettier-plugin-sort-imports": "^4.3.0",
-    "@types/eslint__js": "^8.42.3",
-    "@types/jest": "^27.5.2",
+    "@eslint/js": "^10.0.1",
+    "@rollup/plugin-commonjs": "^29.0.3",
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "@rollup/plugin-terser": "^1.0.2",
+    "@rollup/plugin-typescript": "^12.3.1",
+    "@trivago/prettier-plugin-sort-imports": "^6.0.3",
+    "@types/jest": "^30.0.0",
     "cz-conventional-changelog": "^3.3.0",
-    "del": "^8.0.0",
-    "eslint": "^9.14.0",
-    "eslint-config-prettier": "^8.10.0",
-    "husky": "^7.0.4",
-    "jest": "^27.5.1",
-    "lint-staged": "^12.5.0",
-    "npm-run-all": "^4.1.5",
-    "prettier": "^3.3.3",
-    "rimraf": "^6.0.1",
-    "rollup": "^3.29.5",
-    "rollup-plugin-dts": "^6.1.1",
-    "semantic-release": "^24.2.0",
+    "del": "^9.0.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "husky": "^9.1.7",
+    "jest": "^30.5.2",
+    "lint-staged": "^17.6.3",
+    "npm-run-all2": "^9.1.0",
+    "prettier": "^3.10.1",
+    "rimraf": "^6.1.4",
+    "rollup": "^4.69.1",
+    "rollup-plugin-dts": "^6.5.1",
+    "semantic-release": "^26.0.1",
     "standard-version": "^9.5.0",
-    "ts-jest": "^27.1.5",
-    "typescript": "^4.9.5",
-    "typescript-eslint": "^8.14.0"
-  },
-  "config": {
-    "commitizen": {
-      "path": "./node_modules/cz-conventional-changelog"
-    }
+    "ts-jest": "^29.4.15",
+    "tslib": "^2.9.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0"
   }
 }
