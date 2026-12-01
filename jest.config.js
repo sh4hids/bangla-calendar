@@ -1,6 +1,6 @@
 export default {
   verbose: true,
   transform: {
-    '^.+\\.tsx?$': 'ts-jest',
+    '^.+\\.tsx?$': ['ts-jest', { tsconfig: { types: ['jest'] } }],
   },
 };

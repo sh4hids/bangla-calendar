@@ -3,12 +3,13 @@
     "target": "es6",
     "lib": ["ES2015", "DOM", "DOM.Iterable", "ES2017.Intl", "ES2020.Intl"],
     "module": "esnext",
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "strict": true,
     "esModuleInterop": true,
     "emitDeclarationOnly": true,
     "declaration": true,
-    "declarationDir": "lib/types"
+    "declarationDir": "lib/types",
+    "rootDir": "src"
   },
   "exclude": ["src/**/*.test.ts", "lib"]
 }
