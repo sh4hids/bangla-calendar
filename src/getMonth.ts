@@ -2,6 +2,7 @@ import { MonthOptions } from './types';
 import {
   errorMessage,
   formatMonth,
+  getBdDateParts,
   getJulianDate,
   isValidDate,
   monthLengthIN,
@@ -87,17 +88,14 @@ export function getMonth(
     throw new Error(errorMessage);
   }
 
-  const inputDate = new Date(date);
-
-  const day = inputDate.getUTCDate();
-  const month = inputDate.getMonth();
-  const year = inputDate.getFullYear();
   const { format, calculationMethod = 'BD' } = options;
-  const banglaMonth =
-    calculationMethod === 'BD'
-      ? getMonthBD(day, month)
-      : getMonthIN(year, month, day);
-  const result = formatMonth(banglaMonth, format);
+  if (calculationMethod === 'BD') {
+    const { day, month } = getBdDateParts(date);
+    return formatMonth(getMonthBD(day, month), format);
+  }
 
-  return result;
+  return formatMonth(
+    getMonthIN(date.getFullYear(), date.getMonth(), date.getUTCDate()),
+    format
+  );
 }

@@ -160,6 +160,9 @@ getYear(date1, { format: 'YYYYb', calculationMethod: 'BD' }); //output: ১৪�
 | Bangladesh | BD    |
 | India      | IN    |
 
+`BD` interprets the input instant in Bangladesh time (`Asia/Dhaka`), regardless
+of the runtime's local time zone.
+
 #### format (string)
 
 | Unit    | Token | Result examples                                    |

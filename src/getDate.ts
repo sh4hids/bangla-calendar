@@ -16,11 +16,11 @@ export function getDate(
     throw new Error(errorMessage);
   }
 
-  const inputDate = date;
-  inputDate.setTime(
-    inputDate.getTime() + (inputDate.getTimezoneOffset() + 360) * 60 * 1000
-  );
   const { format = 'eeee, D MMMM, YYYY', calculationMethod = 'BD' } = options;
+  const inputDate =
+    calculationMethod === 'IN'
+      ? new Date(date.getTime() + (date.getTimezoneOffset() + 360) * 60 * 1000)
+      : date;
 
   let formattedDate = format.replace(/eeee|eee/gi, (fmt) => {
     switch (fmt) {

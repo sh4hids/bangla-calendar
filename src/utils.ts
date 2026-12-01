@@ -73,6 +73,32 @@ export const isValidDate = (date: any): boolean => {
   return false;
 };
 
+const bdDateFormatter = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Dhaka',
+  calendar: 'gregory',
+  numberingSystem: 'latn',
+  era: 'short',
+  year: 'numeric',
+  month: 'numeric',
+  day: 'numeric',
+  weekday: 'short',
+});
+const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+export function getBdDateParts(date: Date) {
+  const parts = bdDateFormatter.formatToParts(date);
+  const getPart = (type: string) =>
+    parts.find((part) => part.type === type)?.value;
+  const year = Number(getPart('year'));
+
+  return {
+    year: getPart('era') === 'BC' ? 1 - year : year,
+    month: Number(getPart('month')) - 1,
+    day: Number(getPart('day')),
+    weekday: weekdays.indexOf(getPart('weekday') ?? ''),
+  };
+}
+
 export const formatDay = (day: number = 1, format: DayFormat = 'D'): string => {
   let d = day.toString();
 

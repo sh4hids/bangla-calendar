@@ -1,5 +1,10 @@
 import { WeekDayOptions } from './types';
-import { errorMessage, formatWeekDay, isValidDate } from './utils';
+import {
+  errorMessage,
+  formatWeekDay,
+  getBdDateParts,
+  isValidDate,
+} from './utils';
 
 export function getWeekDay(
   date: Date = new Date(),
@@ -7,7 +12,8 @@ export function getWeekDay(
 ): string {
   if (!isValidDate(date)) return errorMessage;
 
-  const inputDate = new Date(date);
-  const day = inputDate.getDay();
-  return formatWeekDay(day, options.format);
+  const { format, calculationMethod = 'BD' } = options;
+  const weekday =
+    calculationMethod === 'BD' ? getBdDateParts(date).weekday : date.getDay();
+  return formatWeekDay(weekday, format);
 }

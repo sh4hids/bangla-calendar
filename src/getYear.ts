@@ -2,6 +2,7 @@ import { YearOptions } from './types';
 import {
   errorMessage,
   formatYear,
+  getBdDateParts,
   getJulianDate,
   isValidDate,
   startJulianDate,
@@ -26,17 +27,16 @@ export function getYear(
     throw new Error(errorMessage);
   }
 
-  const inputDate = new Date(date);
-
-  const day = inputDate.getUTCDate();
-  const month = inputDate.getMonth();
-  const year = inputDate.getFullYear();
   const { format, calculationMethod = 'BD' } = options;
 
   if (calculationMethod === 'IN') {
-    return formatYear(getYearIN(year, month, day), format);
+    return formatYear(
+      getYearIN(date.getFullYear(), date.getMonth(), date.getUTCDate()),
+      format
+    );
   }
 
+  const { day, month, year } = getBdDateParts(date);
   let banglaYear = year - 593;
 
   if (month < 3 || (month === 3 && day < 14)) {

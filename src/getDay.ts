@@ -2,6 +2,7 @@ import { DayOptions } from './types';
 import {
   errorMessage,
   formatDay,
+  getBdDateParts,
   getJulianDate,
   isLeapYear,
   isValidDate,
@@ -90,6 +91,12 @@ export function getDay(
     throw new Error(errorMessage);
   }
 
+  const { format, calculationMethod = 'BD' } = options;
+  if (calculationMethod === 'BD') {
+    const { day, month, year } = getBdDateParts(date);
+    return formatDay(getDayBD(day, month, year), format);
+  }
+
   const inputDate = new Date(date);
   inputDate.setTime(
     inputDate.getTime() + (inputDate.getTimezoneOffset() + 360) * 60 * 1000
@@ -98,13 +105,5 @@ export function getDay(
   const day = inputDate.getUTCDate();
   const month = inputDate.getMonth();
   const year = inputDate.getFullYear();
-  const { format, calculationMethod = 'BD' } = options;
-
-  const banglaDay =
-    calculationMethod === 'BD'
-      ? getDayBD(day, month, year)
-      : getDayIN(day, month, year);
-  const result = formatDay(banglaDay, format);
-
-  return result;
+  return formatDay(getDayIN(day, month, year), format);
 }
