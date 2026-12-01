@@ -3,12 +3,9 @@ import {
   errorMessage,
   formatDay,
   getBdDateParts,
-  getJulianDate,
   isLeapYear,
   isValidDate,
-  monthLengthIN,
-  startJulianDate,
-  yearLength,
+  rejectLegacyIndianMethod,
 } from './utils';
 
 function getDayBD(day: number, month: number, year: number): number {
@@ -58,52 +55,15 @@ function getDayBD(day: number, month: number, year: number): number {
   return banglaDay;
 }
 
-function getDayIN(day: number, month: number, year: number): number {
-  const julianDate = getJulianDate(year, month + 1, day);
-
-  if (julianDate < startJulianDate) {
-    throw new Error(errorMessage);
-  }
-
-  const banglaYear = Math.floor((julianDate - startJulianDate) / yearLength);
-  const calculatedJulianDate = startJulianDate + banglaYear * yearLength;
-  let ps: number;
-  let ns: number;
-  let banglaDay = 0;
-
-  for (let i = 0; i < 12; i += 1) {
-    ps = calculatedJulianDate + monthLengthIN[i];
-    ns = calculatedJulianDate + monthLengthIN[i + 1];
-
-    if (julianDate >= ps && julianDate <= Math.floor(ns) + 1.75) {
-      banglaDay = Math.floor(julianDate - ps) + 1;
-    }
-  }
-
-  return banglaDay;
-}
-
 export function getDay(
   date: Date = new Date(),
-  options: DayOptions = { format: 'D', calculationMethod: 'BD' }
+  options: DayOptions = {}
 ): string {
+  rejectLegacyIndianMethod(options);
   if (!isValidDate(date)) {
     throw new Error(errorMessage);
   }
 
-  const { format, calculationMethod = 'BD' } = options;
-  if (calculationMethod === 'BD') {
-    const { day, month, year } = getBdDateParts(date);
-    return formatDay(getDayBD(day, month, year), format);
-  }
-
-  const inputDate = new Date(date);
-  inputDate.setTime(
-    inputDate.getTime() + (inputDate.getTimezoneOffset() + 360) * 60 * 1000
-  );
-
-  const day = inputDate.getUTCDate();
-  const month = inputDate.getMonth();
-  const year = inputDate.getFullYear();
-  return formatDay(getDayIN(day, month, year), format);
+  const { day, month, year } = getBdDateParts(date);
+  return formatDay(getDayBD(day, month, year), options.format);
 }

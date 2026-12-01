@@ -4,16 +4,15 @@ import {
   formatWeekDay,
   getBdDateParts,
   isValidDate,
+  rejectLegacyIndianMethod,
 } from './utils';
 
 export function getWeekDay(
   date: Date = new Date(),
-  options: WeekDayOptions = { format: 'eeee' }
+  options: WeekDayOptions = {}
 ): string {
+  rejectLegacyIndianMethod(options);
   if (!isValidDate(date)) return errorMessage;
 
-  const { format, calculationMethod = 'BD' } = options;
-  const weekday =
-    calculationMethod === 'BD' ? getBdDateParts(date).weekday : date.getDay();
-  return formatWeekDay(weekday, format);
+  return formatWeekDay(getBdDateParts(date).weekday, options.format);
 }

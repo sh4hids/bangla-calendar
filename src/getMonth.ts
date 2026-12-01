@@ -3,37 +3,9 @@ import {
   errorMessage,
   formatMonth,
   getBdDateParts,
-  getJulianDate,
   isValidDate,
-  monthLengthIN,
-  startJulianDate,
-  yearLength,
+  rejectLegacyIndianMethod,
 } from './utils';
-
-const getMonthIN = (year: number, month: number, day: number) => {
-  const julianDate = getJulianDate(year, month + 1, day);
-
-  if (julianDate < startJulianDate) {
-    throw new Error(errorMessage);
-  }
-
-  const banglaYear = Math.floor((julianDate - startJulianDate) / yearLength);
-  const calculatedJulianDate = startJulianDate + banglaYear * yearLength;
-  let ps: number;
-  let ns: number;
-  let banglaMonth = 1;
-
-  for (let i = 0; i < 12; i += 1) {
-    ps = calculatedJulianDate + monthLengthIN[i];
-    ns = calculatedJulianDate + monthLengthIN[i + 1];
-
-    if (julianDate >= ps && julianDate <= Math.floor(ns) + 1.75) {
-      banglaMonth = i + 1;
-    }
-  }
-
-  return banglaMonth - 1;
-};
 
 function getMonthBD(day: number, month: number): number {
   let result: number;
@@ -82,20 +54,13 @@ function getMonthBD(day: number, month: number): number {
 
 export function getMonth(
   date: Date = new Date(),
-  options: MonthOptions = { format: 'MMMM', calculationMethod: 'BD' }
+  options: MonthOptions = {}
 ): string {
+  rejectLegacyIndianMethod(options);
   if (!isValidDate(date)) {
     throw new Error(errorMessage);
   }
 
-  const { format, calculationMethod = 'BD' } = options;
-  if (calculationMethod === 'BD') {
-    const { day, month } = getBdDateParts(date);
-    return formatMonth(getMonthBD(day, month), format);
-  }
-
-  return formatMonth(
-    getMonthIN(date.getFullYear(), date.getMonth(), date.getUTCDate()),
-    format
-  );
+  const { day, month } = getBdDateParts(date);
+  return formatMonth(getMonthBD(day, month), options.format);
 }
