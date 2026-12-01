@@ -7,6 +7,11 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        timezone: [Asia/Dhaka, America/New_York]
+    env:
+      TZ: ${{ matrix.timezone }}
 
     steps:
       - uses: actions/checkout@v4
