@@ -2,18 +2,23 @@ name: Build
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        timezone: [Asia/Dhaka, America/New_York]
+    env:
+      TZ: ${{ matrix.timezone }}
 
     steps:
       - uses: actions/checkout@v4
-      - name: Use latest Node.js
+      - name: Set up Node.js 26
         uses: actions/setup-node@v4
         with:
-          node-version: lts/*
+          node-version: '26'
           cache: 'npm'
       - name: Installing dependencies
         run: npm ci

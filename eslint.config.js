@@ -8,6 +8,6 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   eslintConfigPrettier,
   {
-    ignores: ['lib/*', '.github/*'],
+    ignores: ['lib/', '.github/'],
   }
 );
